@@ -37,7 +37,7 @@ struct Avatar: View {
     let name: String
     var body: some View {
         Text(String(name.prefix(1)).uppercased()).font(.headline).foregroundStyle(.white)
-            .frame(width: 48, height: 48).background(.tint.gradient, in: .circle)
+            .frame(width: 48, height: 48).background(Color.accentColor.gradient, in: .circle)
     }
 }
 
