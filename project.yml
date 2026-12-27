@@ -1,0 +1,19 @@
+name: HappyGram
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  HappyGram:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: online.happygram.ios
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSCameraUsageDescription: Чтобы отправлять фото
+        NSMicrophoneUsageDescription: Чтобы записывать голосовые сообщения
+        NSPhotoLibraryUsageDescription: Чтобы отправлять фото из галереи
