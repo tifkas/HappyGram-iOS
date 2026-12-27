@@ -12,13 +12,22 @@ struct ChatView: View {
     @State private var editing: Int?
     @State private var error = ""
     @State private var calling = false
+    @State private var searchText = ""
     @State private var photo: PhotosPickerItem?
     @StateObject private var voice = Voice()
+    private var filteredList: [Msg] {
+        guard !searchText.isEmpty else { return list }
+        return list.filter {
+            $0.text.localizedCaseInsensitiveContains(searchText) ||
+            $0.reactions.localizedCaseInsensitiveContains(searchText)
+        }
+    }
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 6) { ForEach(list) { bubble($0) } }.padding(12)
+            LazyVStack(spacing: 6) { ForEach(filteredList) { bubble($0) } }.padding(12)
         }
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Поиск в чате")
         .defaultScrollAnchor(.bottom)
         .safeAreaInset(edge: .bottom) {
             VStack {
@@ -53,6 +62,12 @@ struct ChatView: View {
         .alert("Извините, временно недоступно", isPresented: $calling) { Button("Понятно", role: .cancel) {} } message: {
             Text("Разрабатываем функцию для наилучшего использования.")
         }
+        .onAppear {
+            draft = UserDefaults.standard.string(forKey: "draft.\(chat)") ?? ""
+        }
+        .onChange(of: draft) {
+            UserDefaults.standard.set(draft.isEmpty ? nil : draft, forKey: "draft.\(chat)")
+        }
         .task { while !Task.isCancelled { await load(); try? await Task.sleep(for: .seconds(3)) } }
     }
 
@@ -64,7 +79,7 @@ struct ChatView: View {
             } else if m.type == "voice", let url = m.media {
                 Button("Голосовое", systemImage: "play.circle.fill") { voice.play(url) }.font(.headline)
             } else {
-                Text(m.text)
+                Text(m.text).textSelection(.enabled)
             }
             Text(m.reactions.isEmpty ? m.time : m.reactions + "  " + m.time).font(.caption2).opacity(0.7)
         }
